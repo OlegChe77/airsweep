@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airsweep</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>
+// Theme is set before the first paint: saved choice, otherwise the system one.
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('airsweep-theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+})();
+</script>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<nav class="rail" aria-label="Sections">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 12.5a17 17 0 0 1 24 0"/><path d="M8.6 17.2a10.5 10.5 0 0 1 14.8 0"/></g><circle cx="16" cy="23" r="3" fill="currentColor"/></svg>
+    <b>Airsweep</b>
+  </div>
+  <button class="nav" data-page="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Overview</span><i class="dot" id="dot-home"></i></button>
+  <button class="nav" data-page="speed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 14l4-5"/></svg><span>Speed</span></button>
+  <button class="nav" data-page="devices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></svg><span>Devices</span><i class="dot" id="dot-devices"></i></button>
+  <button class="nav" data-page="air"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r=".8"/></svg><span>Wi-Fi nearby</span></button>
+  <button class="nav" data-page="signal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-4M10 20v-8M15 20V8M20 20V4"/></svg><span>Signal</span></button>
+  <button class="nav" data-page="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg><span>My networks</span></button>
+  <button class="nav" data-page="trace"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 17.5c6 0 2-11 8-11"/></svg><span>Trace</span><i class="dot" id="dot-trace"></i></button>
+  <button class="nav" data-page="drops"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"/></svg><span>Outages</span><i class="dot" id="dot-drops"></i></button>
+  <button class="nav" data-page="fix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5l-9.5 9.5a2.1 2.1 0 0 1-3-3z"/></svg><span>Repair</span></button>
+  <button class="nav" data-page="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg><span>About</span></button>
+  <div class="rail-foot">
+    <div class="rail-row">
+    <button class="theme" id="theme-toggle" type="button" aria-label="Switch theme">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
+      <span id="theme-label">Light theme</span>
+    </button>
+    <div class="langsw" id="lang-sw" role="group" aria-label="Language"><button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button></div>
+    </div>
+    <a class="ext donate" href="https://dalink.to/olegche" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#cf3a3a" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.5 1.2 4.4 2.6.9-1.4 2.3-2.6 4.4-2.6 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21Z"/></svg>
+      Support the project</a>
+    <a class="ext contact" href="https://t.me/PravDoruB" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.4 3.6 2.9 10.8c-1.2.5-1.2 1.6 0 2l4.6 1.4 1.8 5.4c.2.7 1 .9 1.5.4l2.6-2.4 4.9 3.6c.8.5 1.6.2 1.8-.8l3.2-15.2c.3-1.2-.5-1.9-1.7-1.6ZM9.6 14.2l8.6-7.7-6.7 9-.4 3.1-1.5-4.4Z"/></svg>
+      Contacts</a>
+    <div class="ver" id="ver"></div>
+  </div>
+</nav>
+
+<main>
+  <div class="upd" id="upd" role="status" hidden>
+    <span id="upd-text"></span>
+    <span class="upd-btns"><button class="btn primary" id="upd-go" type="button">Update</button><button class="btn" id="upd-later" type="button">Later</button></span>
+    <p class="small muted upd-news" id="upd-news" hidden></p>
+  </div>
+  <!-- Overview -->
+  <section class="page" id="page-home">
+    <div class="hd">
+      <div><h1 id="home-title">Network</h1><p class="lead" id="home-sub">Looking at the connection…</p></div>
+      <div class="acts">
+        <label class="small muted check"><input type="checkbox" id="check-devices" checked> include device scan</label>
+        <button class="btn primary big" id="run-check">Check everything</button>
+      </div>
+    </div>
+    <div id="check-progress" hidden><div class="muted small" id="check-step"></div><div class="progress"><i id="check-bar"></i></div></div>
+    <div class="g home">
+      <section class="box radar-c">
+        <h2>Link quality</h2>
+        <div id="radar"></div>
+        <div class="rl" id="radar-legend"></div>
+      </section>
+      <section class="box kpi-c">
+        <div class="kpi" id="kpi"></div>
+      </section>
+      <section class="box chain-c">
+        <h2>Path to the internet</h2>
+        <div class="trace" id="trace"></div>
+      </section>
+      <section class="box find-c">
+        <div class="ch"><h2>What was found</h2><span class="sp"></span></div>
+        <div id="verdict-box"></div>
+        <div id="findings"><p class="empty-box">Press “Check everything” to walk the whole chain, from this computer to websites.</p></div>
+      </section>
+      <section class="box facts-c">
+        <h2>Provider</h2><dl class="facts" id="facts-isp"><dt>Address</dt><dd class="muted">after a check</dd></dl>
+        <h2>Router</h2><dl class="facts" id="facts-router"></dl>
+        <h2>This computer</h2><dl class="facts" id="facts-pc"></dl>
+      </section>
+    </div>
+  </section>
+
+  <!-- Speed -->
+  <section class="page" id="page-speed" hidden>
+    <div class="hd"><div><h1>Speed</h1>
+    <p class="lead">8 seconds of download, 8 seconds of upload — through Cloudflare, or through Selectel (Moscow) if your provider blocks it. Latency under load shows whether the router chokes when somebody is downloading.</p></div>
+    <div class="acts"><span class="muted small" id="speed-note"></span><button class="btn primary big" id="run-speed">Measure</button></div></div>
+    <div class="meters">
+      <div class="meter" id="m-down" style="--c:var(--s1)"><span><i></i>Download</span><b>—</b><small>Mbit/s</small></div>
+      <div class="meter" id="m-up" style="--c:var(--s2)"><span><i></i>Upload</span><b>—</b><small>Mbit/s</small></div>
+      <div class="meter" id="m-ping" style="--c:var(--s3)"><span><i></i>Latency</span><b>—</b><small>ms</small></div>
+      <div class="meter" id="m-loaded" style="--c:var(--s4)"><span><i></i>Under load</span><b>—</b><small>ms</small></div>
+    </div>
+    <div class="progress" id="speed-progress" hidden><i></i></div>
+    <div class="box" style="margin-top:16px">
+      <div class="row small">
+        <label>Server <select id="sp-server"><option value="auto">Pick for me</option></select></label>
+        <label>Measure automatically <select id="sp-every"><option value="0">no</option><option value="1">every hour</option><option value="3">every 3 h</option><option value="6">every 6 h</option><option value="12">every 12 h</option><option value="24">once a day</option></select></label>
+        <label>Plan <input type="number" id="sp-tariff" min="0" max="100000" step="10" class="num-in" style="width:80px" placeholder="—">&nbsp;Mbit/s</label>
+        <label class="check"><input type="checkbox" id="sp-notify"> Notify me if below 70% of the plan</label>
+      </div>
+      <p class="small muted" id="sp-next" style="margin:8px 0 0"></p>
+    </div>
+    <div class="box">
+      <div class="ch"><h2>Measurement history</h2></div>
+      <div id="speed-chart"></div>
+    </div>
+    <div class="box">
+      <div class="ch"><h2>Speed by time of day</h2></div>
+      <p class="small muted" id="speed-hours-note" style="margin:0 0 8px"></p>
+      <div id="speed-hours"></div>
+    </div>
+    <div class="box"><div class="table-wrap"><table id="speed-table"></table></div></div>
+  </section>
+
+  <!-- Devices -->
+  <section class="page" id="page-devices" hidden>
+    <div class="hd"><div><h1>Devices on the network</h1>
+    <p class="lead">Who is connected to your router right now, over Wi-Fi and cable. Give devices readable names: unfamiliar new ones will be flagged.</p></div></div>
+    <div class="row" style="margin-bottom:14px">
+      <button class="btn primary" id="run-devices">Find devices</button>
+      <span class="muted small grow" id="devices-note"></span>
+      <button class="btn" id="get-vendors" hidden>Look up manufacturers</button>
+    </div>
+    <div class="row small muted" style="margin-bottom:12px">
+      <label>Scan in the background <select id="dev-every"><option value="0">no</option><option value="5">every 5 min</option><option value="10">every 10 min</option><option value="15">every 15 min</option><option value="30">every 30 min</option><option value="60">every hour</option></select></label>
+      <label class="check"><input type="checkbox" id="dev-notify"> Notify me about new and missing devices while the window is hidden</label>
+      <button class="btn link" id="dev-notify-test">Test</button>
+    </div>
+    <div class="progress" id="devices-progress" hidden><i></i></div>
+    <div class="box" id="watch-box" hidden>
+      <h2 style="margin:0 0 4px">Watched</h2>
+      <p class="small muted" style="margin:0 0 8px">The program checks these devices every 20 seconds and tells you if one drops off the network for more than a minute.</p>
+      <div class="table-wrap"><table id="watch-table"></table></div>
+    </div>
+    <div class="row small" id="new-bar" hidden style="margin-bottom:10px"><span class="grow" id="new-text"></span><button class="btn link" id="ack-all">Mark all as known</button></div>
+    <div class="box"><div class="table-wrap"><table id="devices-table"></table></div></div>
+    <details id="offline-wrap" hidden style="margin-top:16px"><summary class="muted">Seen before, offline now</summary><div class="table-wrap"><table id="offline-table"></table></div></details>
+    <div class="box" style="margin-top:16px">
+      <div class="row"><h2 class="grow" style="margin:0">Forwarded ports (UPnP)</h2><button class="btn" id="upnp-run">Ask the router</button></div>
+      <p class="small muted" style="margin:6px 0 0">Programs and devices ask the router to open a port to the internet on their own — games, torrents, cameras. Here you can see who opened what.</p>
+      <div id="upnp-out"></div>
+    </div>
+  </section>
+
+  <!-- Wi-Fi nearby -->
+  <section class="page" id="page-air" hidden>
+    <div class="hd"><div><h1>Wi-Fi nearby</h1>
+    <p class="lead">Every network your adapter can hear. Your router is highlighted. The chart shows who shares a channel with whom: the fewer neighbours on your channel, the less interference.</p></div>
+    <div class="acts"><span class="muted small" id="air-note"></span><button class="btn primary" id="run-air">Refresh</button></div></div>
+    <div id="air-advice"></div>
+    <div class="box"><div class="ch"><h2>2.4 GHz</h2></div><div id="chart-24"></div></div>
+    <div class="box"><div class="ch"><h2>5 GHz</h2></div><div id="chart-5"></div></div>
+    <div class="box">
+      <h2>Which channel is freer</h2>
+      <p class="small muted" style="margin:0 0 10px">The stronger the neighbours and the closer they are in channel, the busier a channel is. Channels 52–144 in 5 GHz are DFS: when the router hears a radar (weather stations, airports) it must leave them, and Wi-Fi drops for about a minute.</p>
+      <div id="air-rank"></div>
+    </div>
+    <div class="box"><div class="table-wrap"><table id="air-table"></table></div></div>
+    <div class="box">
+      <div class="row"><h2 class="grow" style="margin:0">What changed on the air</h2><button class="btn link" id="air-log-clear">Clear</button></div>
+      <p class="small muted" style="margin:6px 0 10px">Every refresh is compared with the previous one: which networks appeared or vanished, who changed channel, width or security, whose signal dropped sharply. That shows whether the router hops between channels on its own or a new network showed up next door.</p>
+      <div id="air-log"></div>
+    </div>
+    <p class="muted small" id="adapter-line"></p>
+  </section>
+
+  <!-- Signal -->
+  <section class="page" id="page-signal" hidden>
+    <div class="hd"><div><h1>Signal</h1>
+    <p class="lead" id="signal-lead">Walk around the flat with a laptop and press “Save spot” at each point. You will see where the signal is better and where the router should move.</p></div></div>
+    <div class="row" style="margin-bottom:10px">
+      <label>Watch network <select id="signal-target"></select></label>
+      <button class="btn" id="signal-toggle">Start</button>
+    </div>
+    <div class="meters" style="grid-template-columns:repeat(3,1fr)">
+      <div class="meter" id="s-now" style="--c:var(--s1)"><span><i></i>Now</span><b>—</b><small>dBm</small></div>
+      <div class="meter" id="s-word" style="--c:var(--s3)"><span><i></i>Rating</span><b style="font-size:30px">—</b></div>
+      <div class="meter" id="s-rate" style="--c:var(--s2)"><span><i></i>Link speed</span><b>—</b><small>Mbit/s</small></div>
+    </div>
+    <div class="box"><div id="signal-chart"></div></div>
+    <div class="box">
+      <div class="row">
+        <h2 class="grow" style="margin:0">Coverage map</h2>
+        <label class="btn">Load floor plan<input type="file" id="heat-file" accept="image/*" hidden></label>
+        <button class="btn link" id="heat-undo">Undo last point</button>
+        <button class="btn link" id="heat-clear">Clear</button>
+        <button class="btn link" id="heat-save">Save image</button>
+      </div>
+      <p class="small muted" style="margin:6px 0 10px">Load a floor plan (a photo of a hand drawing works) or mark points right on the grid. Stand somewhere with the laptop and click your position on the plan: the program measures the network chosen above and drops a point. After 4–5 points you get a map: green is a good signal, red is a weak one. If the network cannot be heard at all, the point becomes a “dead zone”.</p>
+      <div class="heat" id="heat"><canvas id="heat-canvas" aria-label="Wi-Fi coverage map"></canvas></div>
+      <div class="heat-legend"><span>−85 dBm</span><i></i><span>−45 dBm</span><span class="grow"></span><label>Blur <input type="range" id="heat-radius" min="8" max="60" value="25"></label><span id="heat-note"></span></div>
+    </div>
+    <div class="box">
+      <h2>Spots in the flat</h2>
+      <div class="row"><input type="text" id="spot-name" placeholder="For example: kitchen" maxlength="40"><button class="btn" id="spot-add">Save spot</button><button class="btn link" id="spot-clear">Clear</button></div>
+      <div class="table-wrap" style="margin-top:10px"><table id="spot-table"></table></div>
+    </div>
+  </section>
+
+  <!-- My networks -->
+  <section class="page" id="page-saved" hidden>
+    <div class="hd"><div><h1>My networks</h1>
+    <p class="lead">Networks this computer remembers, with their passwords. A password can be shown to a guest as a QR code: their phone connects when the camera points at it.</p></div></div>
+    <div class="row" style="margin-bottom:16px">
+      <button class="btn" id="load-saved">Show networks</button>
+      <button class="btn" id="wifi-off" hidden>Disconnect from Wi-Fi</button>
+      <span class="muted small" id="saved-note"></span>
+    </div>
+    <div class="nets" id="saved-list"></div>
+    <div class="box" style="margin-top:16px">
+      <h2>Connect to a new network</h2>
+      <div class="row">
+        <input type="text" id="new-ssid" placeholder="Network name" list="ssid-list" style="flex:1;min-width:180px">
+        <datalist id="ssid-list"></datalist>
+        <input type="password" id="new-pass" placeholder="Password" style="flex:1;min-width:160px">
+        <select id="new-sec"><option value="wpa2">WPA2</option><option value="wpa3">WPA3</option><option value="open">No password</option></select>
+        <button class="btn primary" id="new-connect">Connect</button>
+      </div>
+      <p class="small" id="new-out"></p>
+    </div>
+  </section>
+
+  <!-- Trace -->
+  <section class="page" id="page-trace" hidden>
+    <div class="hd"><div><h1>Trace</h1>
+    <p class="lead">The path of packets to a target, hop by hop. The path is re-checked every 2 seconds and statistics build up for every hop. That shows where loss starts or latency grows: at home, at your provider, or further away.</p></div></div>
+    <div class="row" style="margin-bottom:14px">
+      <label class="switch"><input type="checkbox" id="mtr-on"> Trace</label>
+      <span class="muted small grow" id="mtr-note"></span>
+      <button class="btn link" id="mtr-report" title="A text file with hop tables, events and traces taken during outages — saved to Downloads">Save report</button>
+      <button class="btn link" id="mtr-reset">Reset statistics</button>
+    </div>
+    <div class="row" style="margin-bottom:14px">
+      <div class="tabs grow" id="mtr-targets" role="tablist" aria-label="Targets"></div>
+      <input type="text" id="mtr-host" placeholder="Your own target: address or site" maxlength="120" style="width:230px">
+      <button class="btn" id="mtr-add">Add</button>
+    </div>
+    <div id="mtr-alarm"></div>
+    <div class="box">
+      <div class="row" style="margin-bottom:8px">
+        <h2 class="grow" style="margin:0">Latency to the target</h2>
+        <span class="small muted">Alarm if over <select id="mtr-window"><option value="60">1 min</option><option value="300">5 min</option><option value="900">15 min</option><option value="3600">1 hour</option></select>
+          loss is above <input type="number" id="mtr-loss" min="0" max="100" step="0.5" class="num-in">&nbsp;%
+          or latency is above <input type="number" id="mtr-ms" min="1" max="5000" step="10" class="num-in">&nbsp;ms</span>
+      </div>
+      <div class="row small muted" style="margin-bottom:8px">
+        <label class="check"><input type="checkbox" id="mtr-notify"> Notify me about an alarm while the window is hidden</label>
+        <button class="btn link" id="mtr-notify-test">Test</button>
+      </div>
+      <div id="mtr-chart"></div>
+      <div class="stats" id="mtr-stats"></div>
+    </div>
+    <div class="box">
+      <div class="table-wrap mtr-wrap"><table id="mtr-table"></table></div>
+      <p class="small muted" style="margin:10px 0 0">The alarm looks only at the target itself. An intermediate hop may answer pings on a best-effort basis — if packets get through further on, that is not loss. A hop that is silent altogether simply does not answer pings.</p>
+    </div>
+    <div class="box">
+      <div class="row"><h2 class="grow" style="margin:0">Events</h2><button class="btn link" id="mtr-copy">Copy</button><button class="btn link" id="mtr-clear">Clear</button></div>
+      <div class="table-wrap"><table id="mtr-events"></table></div>
+    </div>
+  </section>
+
+  <!-- Outages -->
+  <section class="page" id="page-drops" hidden>
+    <div class="hd"><div><h1>Outages</h1>
+    <p class="lead">Every 2 seconds the program pings your router and the internet and records when the connection dropped and where: at home (router) or at your provider. A trace is taken during an outage, so you can see which hop stopped answering. Such a log is handy to show your provider.</p></div></div>
+    <div class="row">
+      <label class="switch"><input type="checkbox" id="mon-on"> Watch the connection</label>
+      <label class="check small"><input type="checkbox" id="mon-notify"> Notify me about an outage and its end while the window is hidden</label>
+      <span class="small muted" id="mon-tcp"></span>
+    </div>
+    <div class="stats">
+      <div><span>Connection was up</span><b id="mon-up">—</b></div>
+      <div><span>Router response</span><b id="mon-r">—</b></div>
+      <div><span>Internet response</span><b id="mon-i">—</b></div>
+      <div><span>Watching since</span><b id="mon-since" style="font-size:20px">—</b></div>
+    </div>
+    <div class="box">
+      <h2>Last 30 minutes</h2>
+      <div class="strip" id="mon-strip"></div>
+      <div class="row small muted"><span class="st-ok">green — all good</span><span class="st-warn">yellow — no internet</span><span class="st-bad">red — no link to the router</span></div>
+    </div>
+    <div class="box">
+      <div class="row"><h2 class="grow" style="margin:0">Uptime by day</h2><span class="small muted" id="cal-week"></span></div>
+      <div class="cal" id="mon-cal"></div>
+      <p class="small muted" style="margin:6px 0 0">The share of time the connection was up — only for the time the program was watching. Grey days mean no watching.</p>
+    </div>
+    <div class="box">
+      <div class="row"><h2 class="grow" style="margin:0">Log</h2><button class="btn link" id="mon-copy">Copy for the provider</button><button class="btn link" id="mon-report" title="A file in Downloads: a 30-day summary (outages by day, speed versus plan and by time of day), the trace, and the traces taken during outages">30-day report</button><button class="btn link" id="mon-clear">Clear</button></div>
+      <div class="table-wrap"><table id="mon-table"></table></div>
+    </div>
+  </section>
+
+  <!-- Repair -->
+  <section class="page" id="page-fix" hidden>
+    <div class="hd"><div><h1>Repair</h1>
+    <p class="lead">What a technician usually does over the phone. Actions marked with a shield will ask Windows for permission.</p></div></div>
+    <div class="fixes">
+      <div class="fix"><h3>Flush the DNS cache</h3><p>When one site stopped opening and the others work.</p><div class="row"><button class="btn" data-fix="flushdns">Flush</button></div><div class="out"></div></div>
+      <div class="fix"><h3>Renew the address<svg class="shield" viewBox="0 0 14 16" aria-label="administrator rights needed"><title>Will ask Windows for permission</title><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M7 1.2 1.8 3v4.6c0 3.3 2.2 6 5.2 7.2 3-1.2 5.2-3.9 5.2-7.2V3Z"/></svg></h3><p>Get a fresh IP address from the router. Helps when you are connected but have no internet.</p><div class="row"><button class="btn" data-fix="renew">Renew</button></div><div class="out"></div></div>
+      <div class="fix"><h3>Restart the adapter<svg class="shield" viewBox="0 0 14 16" aria-label="administrator rights needed"><title>Will ask Windows for permission</title><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M7 1.2 1.8 3v4.6c0 3.3 2.2 6 5.2 7.2 3-1.2 5.2-3.9 5.2-7.2V3Z"/></svg></h3><p>Switch the network card off and on — like unplugging and replugging the cable.</p><div class="row"><button class="btn" data-fix="restart">Restart</button></div><div class="out"></div></div>
+      <div class="fix"><h3>Change DNS<svg class="shield" viewBox="0 0 14 16" aria-label="administrator rights needed"><title>Will ask Windows for permission</title><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M7 1.2 1.8 3v4.6c0 3.3 2.2 6 5.2 7.2 3-1.2 5.2-3.9 5.2-7.2V3Z"/></svg></h3><p>The server that turns site names into addresses. AdGuard also blocks ads.</p>
+        <div class="row"><select id="dns-choice"><option value="77.88.8.8,77.88.8.1">Yandex</option><option value="1.1.1.1,1.0.0.1">Cloudflare</option><option value="8.8.8.8,8.8.4.4">Google</option><option value="94.140.14.14,94.140.15.15">AdGuard (no ads)</option><option value="auto">As given by the router</option></select><button class="btn" data-fix="dns">Apply</button></div><div class="out"></div></div>
+      <div class="fix"><h3>Router settings</h3><p>Open the router page in the browser. The login and password are usually on a sticker underneath.</p><div class="row"><button class="btn" id="open-router">Open</button></div><div class="out"></div></div>
+      <div class="fix"><h3>Network reset<svg class="shield" viewBox="0 0 14 16" aria-label="administrator rights needed"><title>Will ask Windows for permission</title><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M7 1.2 1.8 3v4.6c0 3.3 2.2 6 5.2 7.2 3-1.2 5.2-3.9 5.2-7.2V3Z"/></svg></h3><p>A last resort: put the Windows network settings back to defaults. A restart is needed afterwards.</p><div class="row"><button class="btn danger" data-fix="reset">Reset</button></div><div class="out"></div></div>
+      <div class="fix" style="grid-column:1/-1"><h3>Why a site will not open</h3><p>Checks step by step: address (DNS), connection (TCP), secure connection (TLS), download and HTTP/3. Shows where it breaks: DNS blocking, blocking by IP, by site name (DPI), or throttling.</p>
+        <div class="row"><input type="text" id="layers-site" placeholder="For example: youtube.com" maxlength="200" style="flex:1;min-width:200px"><button class="btn" id="layers-run">Check</button></div>
+        <div class="out" id="layers-out"></div></div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="page" id="page-about" hidden>
+    <div class="hd"><div><h1>About Airsweep</h1>
+    <p class="lead">A personal Windows tool for checking Wi-Fi, the internet and your home network. It runs entirely on this computer and keeps its data next to the program. The only requests that leave it are the speed and reachability tests and the lookup of your public IP address.</p></div></div>
+    <div class="g about">
+      <section class="box">
+        <h2>Program</h2>
+        <dl class="facts">
+          <dt>Version</dt><dd class="num" id="about-ver">—</dd>
+          <dt>Author</dt><dd>OlegChe</dd>
+          <dt>Window</dt><dd>Edge app mode, local server on 127.0.0.1</dd>
+          <dt>Data</dt><dd>stored next to the program, in <span class="num">data\</span></dd>
+        </dl>
+        <div class="about-links">
+          <a class="ext donate" href="https://dalink.to/olegche" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#cf3a3a" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.5 1.2 4.4 2.6.9-1.4 2.3-2.6 4.4-2.6 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21Z"/></svg>Support the project</a>
+          <a class="ext contact" href="https://t.me/PravDoruB" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.4 3.6 2.9 10.8c-1.2.5-1.2 1.6 0 2l4.6 1.4 1.8 5.4c.2.7 1 .9 1.5.4l2.6-2.4 4.9 3.6c.8.5 1.6.2 1.8-.8l3.2-15.2c.3-1.2-.5-1.9-1.7-1.6ZM9.6 14.2l8.6-7.7-6.7 9-.4 3.1-1.5-4.4Z"/></svg>Contacts</a>
+        </div>
+      </section>
+      <section class="box">
+        <h2>What it can do</h2>
+        <ul class="caps">
+          <li><b>Check everything</b> — the chain from this computer to websites, with advice and one-click fixes.</li>
+          <li><b>Link quality radar</b> — signal, speed, latency, loss and stability on one dial.</li>
+          <li><b>Speed</b> — download, upload and latency under load, scheduled runs, history, plan control.</li>
+          <li><b>Devices</b> — who is on the network, names, new-device alerts, presence history, Keep Alive.</li>
+          <li><b>Wi-Fi nearby</b> — networks around you, channel advice, a log of what changed on the air.</li>
+          <li><b>Signal and coverage map</b> — walk around with a laptop and draw a heat map on your floor plan.</li>
+          <li><b>My networks</b> — saved passwords with QR codes for guests.</li>
+          <li><b>Trace and Outages</b> — a hop-by-hop MTR, an outage log and a ready report for your provider.</li>
+          <li><b>Repair</b> — flush DNS, renew the address, restart the adapter, change DNS, “why will this site not open”.</li>
+          <li><b>Security</b> — DNS hijack, ARP spoofing, twin networks, risky ports, open UPnP.</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+</main>
+
+<dialog id="qr-dialog"><h2 id="qr-title"></h2><div class="qr-wrap" id="qr-box"></div><p class="small muted">Point your phone camera at it — it will offer to connect.</p><form method="dialog" class="row"><button class="btn">Close</button></form></dialog>
+<dialog id="confirm-dialog"><h2 id="confirm-title" hidden></h2><p id="confirm-text"></p><div id="confirm-extra"></div><form method="dialog" class="row"><button class="btn" value="no">Cancel</button><button class="btn primary" value="yes" id="confirm-yes">Yes</button></form></dialog>
+<dialog id="howto-dialog"><h2 id="howto-title"></h2><p class="small muted" id="howto-where"></p><ol class="steps" id="howto-steps"></ol><form method="dialog" class="row"><button class="btn" value="close">Close</button><button class="btn primary" value="router" id="howto-router">Open router settings</button></form></dialog>
+
+<script src="/lang.js"></script>
+<script src="i18n.js"></script>
+<script src="qr.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

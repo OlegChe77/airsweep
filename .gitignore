@@ -1,0 +1,18 @@
+# personal data and service files of the program
+data/
+cache/
+program.log
+
+# installed by itself at the first start (the full release ZIP contains it)
+python/
+python.tmp/
+update/
+
+# build and service
+dist/
+__pycache__/
+*.pyc
+*.upd
+
+# mockups (local only)
+design/
